@@ -95,8 +95,8 @@ Poll every 2-5 seconds. Image generation typically takes 5-30 seconds.
 | Status code | Description |
 | --- | --- |
 | `202` | Job accepted and queued. |
-| `400` | Invalid request parameters. |
+| `400` | Invalid request parameters, or content moderation failed (code `content_moderation_failed`). |
 | `402` | Insufficient funds. |
-| `403` | Content moderation failed, or scope does not permit this model. |
+| `403` | Scope does not permit this model. |
 | `429` | Rate limit exceeded. |
 | `500` | Internal server error. |
