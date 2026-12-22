@@ -152,8 +152,8 @@ See the [model catalog](/models#image-studio) for each model's accepted values.
 | Status code | Description |
 | --- | --- |
 | `202` | Job accepted and queued. |
-| `400` | Invalid request (e.g., missing `image_urls`, unknown `model`). |
+| `400` | Invalid request (e.g., missing `image_urls`, unknown `model`), or content moderation failed (code `content_moderation_failed`). |
 | `402` | Insufficient funds. |
-| `403` | Content moderation failed, or your API key's scope does not permit this model. |
+| `403` | Your API key's scope does not permit this model. |
 | `429` | Rate limit exceeded. |
 | `500` | Internal server error. |
