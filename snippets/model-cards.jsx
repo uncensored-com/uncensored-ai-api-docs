@@ -18,49 +18,72 @@ export const ModelCards = ({ live = [] }) => {
     const findCol = (headers, name) =>
       headers.findIndex((h) => h === name.toLowerCase());
 
-    const usd = (n) =>
-      "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 6 });
+    const escapeHtml = (s) =>
+      String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
     // The listed price as HTML, or null when the API publishes none.
     const listedCost = (pricing) => {
+      // A price as a number, or null when it isn't one.
+      const amount = (price) => {
+        const usd = price && price.usd;
+        const n = typeof usd === "string" && usd.trim() ? Number(usd) : usd;
+        return Number.isFinite(n) && n >= 0 ? n : null;
+      };
       const size = (k) => parseFloat(k) * (/k$/i.test(k) ? 1000 : 1);
-      const sorted = (tiers) => Object.entries(tiers).sort((a, b) => size(a[0]) - size(b[0]));
-      const one = (price, per) => "<code>" + usd(price.usd) + per + "</code>";
+      const sorted = (tiers) => Object.entries(tiers || {}).sort((a, b) => size(a[0]) - size(b[0]));
+      const code = (n, per) =>
+        "<code>$" +
+        n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 6 }) +
+        per +
+        "</code>";
+      const one = (price, per, after) => (amount(price) === null ? "" : code(amount(price), per) + after);
       // Neighbouring sizes with the same price share one entry.
       const each = (tiers, per, after) => {
         const groups = [];
         sorted(tiers).forEach(([name, price]) => {
+          const n = amount(price);
+          if (n === null) return;
           const last = groups[groups.length - 1];
-          if (last && last.price.usd === price.usd) last.names.push(name);
-          else groups.push({ names: [name], price });
+          if (last && last.n === n) last.names.push(escapeHtml(name));
+          else groups.push({ names: [escapeHtml(name)], n });
         });
-        return groups.map((g) => g.names.join(" / ") + " " + one(g.price, per) + after).join(", ");
+        return groups.map((g) => g.names.join(" / ") + " " + code(g.n, per) + after).join(", ");
       };
+      const withExtra = (base, label, extra) => (base && extra ? base + "; " + label + " " + extra : base);
 
       const p = pricing || {};
+      let html = "";
       if (p.unit === "per_second") {
-        const base = p.per_second ? each(p.per_second, "/sec", "") : one(p.default, "/sec");
-        return p.per_second_with_audio
-          ? base + "; with audio " + each(p.per_second_with_audio, "/sec", "")
-          : base;
-      }
-      if (p.unit === "per_job") return p.per_job ? each(p.per_job, "", " flat") : one(p.default, "") + " flat";
-      if (p.unit === "per_megapixel") return one(p.default, "") + " per megapixel";
-      if (p.quality) {
-        return sorted(p.quality)
+        html = withExtra(
+          p.per_second ? each(p.per_second, "/sec", "") : one(p.default, "/sec", ""),
+          "with audio",
+          each(p.per_second_with_audio, "/sec", "")
+        );
+      } else if (p.unit === "per_job") {
+        html = withExtra(
+          p.per_job ? each(p.per_job, "", " flat") : one(p.default, "", " flat"),
+          "over 81 frames (about 5 seconds)",
+          each(p.per_job_extended, "", " flat")
+        );
+      } else if (p.unit === "per_megapixel") {
+        html = one(p.default, "", " per megapixel");
+      } else if (p.quality) {
+        html = sorted(p.quality)
           .map(([name, levels]) => {
-            const prices = Object.entries(levels).map(([level, price]) => level + " " + one(price, ""));
-            return name + ": " + prices.join(", ");
+            const prices = Object.entries(levels || {})
+              .filter(([, price]) => amount(price) !== null)
+              .map(([level, price]) => escapeHtml(level) + " " + one(price, "", ""));
+            return prices.length ? escapeHtml(name) + ": " + prices.join(", ") : "";
           })
+          .filter(Boolean)
           .join("; ");
+      } else if (p.resolutions) {
+        html = each(p.resolutions, "", "");
+      } else {
+        html = one(p.generation || p.inpaint, "", "");
       }
-      if (p.resolutions) return each(p.resolutions, "", "");
-      const flat = p.generation || p.inpaint;
-      return flat ? one(flat, "") : null;
+      return html || null;
     };
-
-    const escapeHtml = (s) =>
-      String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
     // Table cells for a model that only the API knows, in the table's own columns.
     const cellsFor = (m, headers) => {
@@ -112,7 +135,7 @@ export const ModelCards = ({ live = [] }) => {
       if (map.cost > -1 && html(map.cost))
         metaBits.push('<span class="mc-cost">' + html(map.cost) + "</span>");
       if (map.eta > -1 && txt(map.eta))
-        metaBits.push('<span class="mc-eta">' + txt(map.eta) + "</span>");
+        metaBits.push('<span class="mc-eta">' + escapeHtml(txt(map.eta)) + "</span>");
 
       const params = [];
       if (map.req > -1 && html(map.req))

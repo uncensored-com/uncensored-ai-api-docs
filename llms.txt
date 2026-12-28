@@ -23,7 +23,7 @@
 
 ## Video
 
-- [Video](https://docs.uncensored.com/video/overview.md): Uncensored AI video API: text-to-video, image-to-video, video-to-video, video editing and extension with Seedance, Wan, Kling and more.
+- [Video](https://docs.uncensored.com/video/overview.md): Uncensored AI video API: text-to-video, image-to-video, video editing and extension with Seedance, Wan, Kling and more.
 - [Video Generation](https://docs.uncensored.com/video/generation.md): Generate videos from text, images or clips with POST /v1/videos/generations: request parameters, async jobs, polling, webhooks and audio support.
 - [Video Models](https://docs.uncensored.com/video/models.md): Every live Uncensored AI video model: Seedance, Wan, HappyHorse, Kling and more, with required parameters, resolutions, per-second pricing and typical speed.
 
