@@ -92,7 +92,8 @@ export const TextModelsCatalog = () => {
   const perMillion = (v) => {
     const n = Number(v);
     if (!isFinite(n) || n <= 0) return null;
-    return "$" + (n * 1e6).toFixed(2);
+    // Two decimals at least, more where the listed price has them ($0.007).
+    return "$" + (n * 1e6).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 6 });
   };
 
   const copy = (id) => {

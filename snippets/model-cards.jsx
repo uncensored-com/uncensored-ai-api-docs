@@ -1,4 +1,10 @@
-export const ModelCards = () => {
+// `live` names the GET /v1/models type behind each table with a Cost column, in
+// page order. Those tables then follow the API: listed prices replace the
+// written ones, models the table lacks are added, and models the API no longer
+// lists are tagged. If the request fails, the written rows stay as they are.
+export const ModelCards = ({ live = [] }) => {
+  const MODELS_ENDPOINT = "https://api.uncensored.com/api/v1/models";
+
   const COPY_ICON =
     '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
   const CHECK_ICON =
@@ -12,6 +18,77 @@ export const ModelCards = () => {
     const findCol = (headers, name) =>
       headers.findIndex((h) => h === name.toLowerCase());
 
+    const usd = (n) =>
+      "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 6 });
+
+    // The listed price as HTML, or null when the API publishes none.
+    const listedCost = (pricing) => {
+      const size = (k) => parseFloat(k) * (/k$/i.test(k) ? 1000 : 1);
+      const sorted = (tiers) => Object.entries(tiers).sort((a, b) => size(a[0]) - size(b[0]));
+      const one = (price, per) => "<code>" + usd(price.usd) + per + "</code>";
+      // Neighbouring sizes with the same price share one entry.
+      const each = (tiers, per, after) => {
+        const groups = [];
+        sorted(tiers).forEach(([name, price]) => {
+          const last = groups[groups.length - 1];
+          if (last && last.price.usd === price.usd) last.names.push(name);
+          else groups.push({ names: [name], price });
+        });
+        return groups.map((g) => g.names.join(" / ") + " " + one(g.price, per) + after).join(", ");
+      };
+
+      const p = pricing || {};
+      if (p.unit === "per_second") {
+        const base = p.per_second ? each(p.per_second, "/sec", "") : one(p.default, "/sec");
+        return p.per_second_with_audio
+          ? base + "; with audio " + each(p.per_second_with_audio, "/sec", "")
+          : base;
+      }
+      if (p.unit === "per_job") return p.per_job ? each(p.per_job, "", " flat") : one(p.default, "") + " flat";
+      if (p.unit === "per_megapixel") return one(p.default, "") + " per megapixel";
+      if (p.quality) {
+        return sorted(p.quality)
+          .map(([name, levels]) => {
+            const prices = Object.entries(levels).map(([level, price]) => level + " " + one(price, ""));
+            return name + ": " + prices.join(", ");
+          })
+          .join("; ");
+      }
+      if (p.resolutions) return each(p.resolutions, "", "");
+      const flat = p.generation || p.inpaint;
+      return flat ? one(flat, "") : null;
+    };
+
+    const escapeHtml = (s) =>
+      String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+    // Table cells for a model that only the API knows, in the table's own columns.
+    const cellsFor = (m, headers) => {
+      const spec = m.model_spec || {};
+      const c = spec.constraints || {};
+      const kind = c.model_type || "";
+      const options = [
+        ["seconds", c.durations && c.durations.length ? [c.durations[0] + " to " + c.durations[c.durations.length - 1]] : []],
+        ["resolution", c.resolutions || []],
+        ["aspect_ratio", c.aspect_ratios || []],
+      ]
+        .filter(([, values]) => values.length)
+        .map(([name, values]) => "<code>" + name + "</code> (" + values.map(escapeHtml).join(", ") + ")");
+      const columns = {
+        "model id": escapeHtml(m.id),
+        "display name": escapeHtml(spec.name || m.id),
+        type: escapeHtml(kind.charAt(0).toUpperCase() + kind.slice(1)),
+        cost: listedCost(spec.pricing) || "Not published",
+        eta: c.eta_seconds ? "~" + Number(c.eta_seconds) + "s" : "",
+        "optional supported params": options.join(", "),
+      };
+      return headers.map((h) => {
+        const td = document.createElement("td");
+        td.innerHTML = columns[h] || "";
+        return td;
+      });
+    };
+
     const buildCard = (cells, map) => {
       const cell = (i) => (i > -1 && cells[i] ? cells[i] : null);
       const txt = (i) => (cell(i) ? cell(i).textContent.trim() : "");
@@ -22,6 +99,7 @@ export const ModelCards = () => {
 
       const card = document.createElement("div");
       card.className = "mc-card";
+      card.dataset.id = id;
       card.dataset.search = (
         id + " " + name + " " + txt(map.type)
       ).toLowerCase();
@@ -30,7 +108,7 @@ export const ModelCards = () => {
       if (map.status > -1 && html(map.status))
         metaBits.push('<span class="mc-status">' + html(map.status) + "</span>");
       if (map.type > -1 && txt(map.type))
-        metaBits.push('<span class="mc-tag">' + txt(map.type) + "</span>");
+        metaBits.push('<span class="mc-tag">' + escapeHtml(txt(map.type)) + "</span>");
       if (map.cost > -1 && html(map.cost))
         metaBits.push('<span class="mc-cost">' + html(map.cost) + "</span>");
       if (map.eta > -1 && txt(map.eta))
@@ -54,12 +132,12 @@ export const ModelCards = () => {
         '<div class="mc-head">' +
         '<div class="mc-left">' +
         '<div class="mc-title">' +
-        name +
+        escapeHtml(name) +
         "</div>" +
         '<div class="mc-idrow"><code class="mc-id">' +
-        id +
+        escapeHtml(id) +
         '</code><button type="button" class="mc-copy" title="Copy model ID" aria-label="Copy model ID ' +
-        id +
+        escapeHtml(id) +
         '">' +
         COPY_ICON +
         "</button></div>" +
@@ -92,6 +170,52 @@ export const ModelCards = () => {
       return card;
     };
 
+    const liveTables = [];
+    let listed = null;
+
+    const applyLive = () => {
+      if (cancelled || !listed) return;
+      liveTables.splice(0).forEach(({ type, headers, map, list, refresh }) => {
+        const byId = new Map(listed.filter((m) => m.type === type).map((m) => [m.id, m]));
+        if (!byId.size) return;
+        list.querySelectorAll(".mc-card").forEach((card) => {
+          const m = byId.get(card.dataset.id);
+          byId.delete(card.dataset.id);
+          const meta = card.querySelector(".mc-meta");
+          if (!m) {
+            const status = card.querySelector(".mc-status");
+            if (status && /deprecated|unlisted/i.test(status.textContent)) return;
+            meta.insertAdjacentHTML("afterbegin", '<span class="mc-tag">Unlisted</span>');
+            if (status) status.remove();
+            return;
+          }
+          const html = listedCost((m.model_spec || {}).pricing);
+          const cost = card.querySelector(".mc-cost");
+          if (!html || !cost) return;
+          // A written cost that already says this may add a note: keep it.
+          const probe = document.createElement("span");
+          probe.innerHTML = html;
+          if (!cost.textContent.includes(probe.textContent)) cost.innerHTML = html;
+        });
+        const added = Array.from(byId.values()).map((m) => buildCard(cellsFor(m, headers), map));
+        list.prepend(...added);
+        refresh();
+      });
+    };
+
+    if (live.length) {
+      fetch(MODELS_ENDPOINT + "?type=" + (live.length === 1 ? live[0] : "all"), {
+        headers: { Accept: "application/json" },
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((json) => {
+          listed = json && Array.isArray(json.data) ? json.data : null;
+          applyLive();
+        })
+        .catch(() => {});
+    }
+
+    let pricedTables = 0;
     const enhance = () => {
       if (cancelled) return;
       document.querySelectorAll("table").forEach((table) => {
@@ -133,6 +257,26 @@ export const ModelCards = () => {
         empty.textContent = "No models match your search.";
         empty.style.display = "none";
 
+        let query = "";
+        const refresh = () => {
+          let n = 0;
+          let last = null;
+          list.querySelectorAll(".mc-card").forEach((c) => {
+            const show = !query || c.dataset.search.indexOf(query) !== -1;
+            c.style.display = show ? "" : "none";
+            c.classList.remove("mc-last-visible");
+            if (show) {
+              n++;
+              last = c;
+            }
+          });
+          // :last-child still matches a card hidden by the filter, so mark the
+          // last visible one to keep a dangling divider off the bottom row.
+          if (last) last.classList.add("mc-last-visible");
+          setCount(n);
+          empty.style.display = n ? "none" : "";
+        };
+
         // Search only when there are enough rows to warrant it.
         if (rows.length >= 6) {
           const box = document.createElement("div");
@@ -145,23 +289,8 @@ export const ModelCards = () => {
           input.setAttribute("aria-label", "Search models");
           box.appendChild(input);
           input.addEventListener("input", () => {
-            const q = input.value.trim().toLowerCase();
-            let n = 0;
-            let last = null;
-            list.querySelectorAll(".mc-card").forEach((c) => {
-              const show = !q || c.dataset.search.indexOf(q) !== -1;
-              c.style.display = show ? "" : "none";
-              c.classList.remove("mc-last-visible");
-              if (show) {
-                n++;
-                last = c;
-              }
-            });
-            // :last-child still matches a card hidden by the filter, so mark the
-            // last visible one to keep a dangling divider off the bottom row.
-            if (last) last.classList.add("mc-last-visible");
-            setCount(n);
-            empty.style.display = n ? "none" : "";
+            query = input.value.trim().toLowerCase();
+            refresh();
           });
           wrap.appendChild(box);
         }
@@ -171,7 +300,13 @@ export const ModelCards = () => {
         wrap.appendChild(empty);
         table.insertAdjacentElement("beforebegin", wrap);
         table.style.display = "none";
+
+        if (map.cost > -1) {
+          const type = live[pricedTables++];
+          if (type) liveTables.push({ type, headers, map, list, refresh });
+        }
       });
+      applyLive();
     };
 
     enhance();
