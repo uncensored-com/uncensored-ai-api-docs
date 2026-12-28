@@ -62,7 +62,7 @@ export const ModelCards = ({ live = [] }) => {
       } else if (p.unit === "per_job") {
         html = withExtra(
           p.per_job ? each(p.per_job, "", " flat") : one(p.default, "", " flat"),
-          "over 81 frames (about 5 seconds)",
+          "extended",
           each(p.per_job_extended, "", " flat")
         );
       } else if (p.unit === "per_megapixel") {
