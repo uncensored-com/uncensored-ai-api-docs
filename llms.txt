@@ -21,6 +21,8 @@
 - [SillyTavern Setup](https://docs.uncensored.com/guides/sillytavern.md): Connect SillyTavern to the Uncensored AI API: chat completion source, base URL, API key, model, and the two settings that stop empty replies.
 - [JanitorAI Proxy Setup](https://docs.uncensored.com/guides/janitorai.md): Use Uncensored AI as a JanitorAI proxy: the exact proxy URL, model name and API key to enter, and how to fix empty replies and 401 or 429 errors.
 - [Cline Setup](https://docs.uncensored.com/guides/cline.md): Run the Cline coding agent on Uncensored AI models in VS Code or the terminal: provider, base URL, API key, model ID and context window.
+- [Claude Code Setup](https://docs.uncensored.com/guides/claude-code.md): Run Claude Code on Uncensored AI models: the base URL, API key and model settings, plus fixes for 402 errors and smaller context windows.
+- [Codex Setup](https://docs.uncensored.com/guides/codex.md): Run OpenAI Codex CLI on Uncensored AI models with a separate profile: config file, model file, API key and fixes for failed file edits on Windows.
 
 ## Images
 

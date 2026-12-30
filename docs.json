@@ -45,7 +45,9 @@
               "guides/overview",
               "guides/sillytavern",
               "guides/janitorai",
-              "guides/cline"
+              "guides/cline",
+              "guides/claude-code",
+              "guides/codex"
             ]
           },
           {
