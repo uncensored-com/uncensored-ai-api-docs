@@ -1,0 +1,63 @@
+---
+title: "SillyTavern Setup"
+sidebarTitle: "SillyTavern"
+description: "Connect SillyTavern to the Uncensored AI API: chat completion source, base URL, API key, model, and the two settings that stop empty replies."
+---
+
+Connect [SillyTavern](https://docs.sillytavern.app/) to our uncensored chat models. It takes about two minutes. These steps were tested with SillyTavern 1.20.2.
+
+You need an API key from the [API dashboard](https://uncensored.com/ai/api-dashboard).
+
+## Connect
+
+<Steps>
+  <Step title="Open the connection settings">
+    Click the plug icon at the top.
+  </Step>
+  <Step title="Choose the API type">
+    Set **API** to `Chat Completion`, and **Chat Completion Source** to `Custom (OpenAI-compatible)`.
+  </Step>
+  <Step title="Enter the address">
+    Set **Custom Endpoint (Base URL)** to:
+
+    ```text
+    https://api.uncensored.com/api/v1
+    ```
+  </Step>
+  <Step title="Enter your key and connect">
+    Paste your key into **Custom API Key** and click **Connect**.
+  </Step>
+  <Step title="Pick a model">
+    Choose one under **Available Models**. `deepseek-v4-1-flash-uncensored` is a good first choice.
+  </Step>
+  <Step title="Check your key">
+    Click **Test Message**. SillyTavern shows `Valid` as soon as it can load the model list, even when the key is wrong. Only a test message proves that the key works.
+  </Step>
+</Steps>
+
+<Frame>
+  <img src="/assets/guides/sillytavern-connection.png" alt="SillyTavern connection settings with Chat Completion, Custom (OpenAI-compatible) and the Uncensored AI base URL filled in" />
+</Frame>
+
+## Change these two settings
+
+Click the sliders icon at the top left. SillyTavern's own values are too low for our models.
+
+| Setting | SillyTavern starts at | Set it to |
+| --- | --- | --- |
+| **Max Response Length** | 300 | 4,000 |
+| **Context Size** | 4,095 | 32,000 to start |
+
+- **Max Response Length:** some models think before they answer, and the thinking counts toward this limit. At 300, `glm-5.3-uncensored` and `kimi-k3.1-pro-abliterated` can use it all up and return an empty reply.
+- **Context Size:** this is how much of the chat the model can see. A higher number means the character remembers more, but each message costs more, because the whole chat is sent every time.
+
+## Common problems
+
+| What you see | What to do |
+| --- | --- |
+| Empty replies, or replies that stop mid-sentence | Raise **Max Response Length**. |
+| The character forgets earlier messages | Raise **Context Size**. |
+| `Valid`, but messages fail with `401` | The key is wrong. Paste it again and click **Connect**. |
+| `402` | Add funds in the [API dashboard](https://uncensored.com/ai/api-dashboard). |
+
+For anything else, see [common problems](/guides/overview#common-problems).
