@@ -1,0 +1,112 @@
+---
+title: "Codex Setup"
+sidebarTitle: "Codex"
+description: "Run OpenAI Codex CLI on Uncensored AI models with a separate profile: config file, model file, API key and fixes for failed file edits on Windows."
+---
+
+Codex can use our chat models, including the uncensored ones. This setup lives in its own profile, so your normal Codex stays as it is. It was tested with Codex 0.177.3.
+
+You need an API key from the [API dashboard](https://uncensored.com/ai/api-dashboard).
+
+## Connect
+
+<Steps>
+  <Step title="Create the profile">
+    Save this as `~/.codex/uncensored.config.toml`. On Windows the folder is `C:\Users\YOUR_NAME\.codex`.
+
+    ```toml
+    model = "kimi-k3.1-pro-abliterated"
+    model_provider = "uncensored"
+    model_catalog_json = "uncensored-models.json"
+
+    [model_providers.uncensored]
+    name = "Uncensored AI"
+    base_url = "https://api.uncensored.com/api/v1"
+    env_key = "UNCENSORED_API_KEY"
+    wire_api = "responses"
+    ```
+  </Step>
+  <Step title="Describe the models">
+    Codex does not know our models. Without this file it guesses their limits, and on Windows it can fail to edit files. Save it in the same folder as `uncensored-models.json`:
+
+    ```json
+    {
+      "models": [
+        {
+          "slug": "kimi-k3.1-pro-abliterated",
+          "display_name": "Kimi K3.1 Pro Abliterated",
+          "context_window": 1000000,
+          "apply_patch_tool_type": "freeform",
+          "supported_reasoning_levels": [],
+          "shell_type": "unified_exec",
+          "visibility": "list",
+          "supported_in_api": true,
+          "priority": 1,
+          "support_verbosity": false,
+          "truncation_policy": {
+            "mode": "tokens",
+            "limit": 10000
+          },
+          "experimental_supported_tools": [],
+          "base_instructions": "You are a coding agent working in the user's folder. Read files before you change them, edit files with the apply_patch tool, run a check when you are done, and answer briefly."
+        },
+        {
+          "slug": "glm-5.3-uncensored",
+          "display_name": "GLM 5.3 Uncensored",
+          "context_window": 1048576,
+          "apply_patch_tool_type": "freeform",
+          "supported_reasoning_levels": [],
+          "shell_type": "unified_exec",
+          "visibility": "list",
+          "supported_in_api": true,
+          "priority": 1,
+          "support_verbosity": false,
+          "truncation_policy": {
+            "mode": "tokens",
+            "limit": 10000
+          },
+          "experimental_supported_tools": [],
+          "base_instructions": "You are a coding agent working in the user's folder. Read files before you change them, edit files with the apply_patch tool, run a check when you are done, and answer briefly."
+        }
+      ]
+    }
+    ```
+  </Step>
+  <Step title="Set your key and start">
+    <CodeGroup>
+
+    ```bash macOS and Linux
+    export UNCENSORED_API_KEY="YOUR_API_KEY"
+    codex --profile uncensored
+    ```
+
+    ```powershell Windows PowerShell
+    $env:UNCENSORED_API_KEY = "YOUR_API_KEY"
+    codex --profile uncensored
+    ```
+
+    </CodeGroup>
+  </Step>
+</Steps>
+
+## Use another model
+
+Copy one of the blocks in `uncensored-models.json` and change three values:
+
+- `slug`: the model ID from [Chat Models](/chat/models)
+- `display_name`: any name you like
+- `context_window`: the model's `context_length` from [`GET /v1/models`](/models#listing-models-programmatically)
+
+Then start Codex with `codex --profile uncensored -m MODEL_ID`. The model must support tools.
+
+## Common problems
+
+| What you see | What to do |
+| --- | --- |
+| `Model metadata for ... not found` | The model is missing from `uncensored-models.json`. Add it as shown above. |
+| Commands are blocked on Windows | Add `[windows]` and, on the next line, `sandbox = "unelevated"` to the end of `uncensored.config.toml`. |
+| The first command on Windows takes long | Codex sets up its sandbox once. It can take a minute. |
+| `401` | The key is wrong, or `UNCENSORED_API_KEY` is not set in this terminal. |
+| `402` | Add funds in the [API dashboard](https://uncensored.com/ai/api-dashboard). |
+| `429` | Codex sends many requests, and the Free tier allows 20 a minute. See [Rate Limits](/rate-limits). |
+| Web search does not work | It runs on OpenAI's servers, so it is not available here. |
