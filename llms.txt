@@ -15,6 +15,13 @@
 - [Authentication](https://docs.uncensored.com/authentication.md): Authenticate Uncensored AI API requests with an API key in the x-api-key header or as a Bearer token, plus required headers and idempotency keys.
 - [Models](https://docs.uncensored.com/models.md): Catalog of every Uncensored AI API model: image generation, image editing, video and chat model IDs with required parameters, pricing and typical speed.
 
+## Guides
+
+- [Use Uncensored AI in Your App](https://docs.uncensored.com/guides/overview.md): Connect any app that supports a custom OpenAI-compatible API to Uncensored AI: the base URL, API key, model IDs and fixes for common errors.
+- [SillyTavern Setup](https://docs.uncensored.com/guides/sillytavern.md): Connect SillyTavern to the Uncensored AI API: chat completion source, base URL, API key, model, and the two settings that stop empty replies.
+- [JanitorAI Proxy Setup](https://docs.uncensored.com/guides/janitorai.md): Use Uncensored AI as a JanitorAI proxy: the exact proxy URL, model name and API key to enter, and how to fix empty replies and 401 or 429 errors.
+- [Cline Setup](https://docs.uncensored.com/guides/cline.md): Run the Cline coding agent on Uncensored AI models in VS Code or the terminal: provider, base URL, API key, model ID and context window.
+
 ## Images
 
 - [Generate Image](https://docs.uncensored.com/images/generation.md): Generate uncensored images from text prompts with POST /v1/images/generations: request parameters, async jobs, polling, webhooks and 20+ image models.

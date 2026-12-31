@@ -40,6 +40,15 @@
             ]
           },
           {
+            "group": "Guides",
+            "pages": [
+              "guides/overview",
+              "guides/sillytavern",
+              "guides/janitorai",
+              "guides/cline"
+            ]
+          },
+          {
             "group": "Images",
             "pages": [
               "images/generation",

@@ -1,0 +1,58 @@
+---
+title: "Use Uncensored AI in Your App"
+sidebarTitle: "Any app"
+description: "Connect any app that supports a custom OpenAI-compatible API to Uncensored AI: the base URL, API key, model IDs and fixes for common errors."
+---
+
+Any app that accepts a custom OpenAI-compatible API can use our chat models. You need three things.
+
+| The app asks for | Enter |
+| --- | --- |
+| Base URL, endpoint or API host | `https://api.uncensored.com/api/v1` |
+| API key | Your key from the [API dashboard](https://uncensored.com/ai/api-dashboard) |
+| Model | A model ID, such as `deepseek-v4-1-flash-uncensored` |
+
+Some apps want the full address of the chat endpoint. For those, enter `https://api.uncensored.com/api/v1/chat/completions`.
+
+## Step by step
+
+<Columns cols={2}>
+  <Card title="SillyTavern" icon="comments" href="/guides/sillytavern">
+    Roleplay on your own computer.
+  </Card>
+  <Card title="JanitorAI" icon="masks-theater" href="/guides/janitorai">
+    Use our models as a proxy.
+  </Card>
+  <Card title="Cline" icon="code" href="/guides/cline">
+    A coding agent for VS Code and the terminal.
+  </Card>
+</Columns>
+
+## Pick a model
+
+These uncensored models all support tools and long conversations. They are listed from the lowest price to the highest.
+
+| Model ID | Good to know |
+| --- | --- |
+| `deepseek-v4-1-flash-uncensored` | A good place to start. Thinks briefly before it answers. Reads images. |
+| `glm-5.3-abliterated` | Answers right away, without thinking first. |
+| `glm-5.3-uncensored` | Thinks before it answers, sometimes at length. |
+| `kimi-k3.1-pro-abliterated` | Thinks before it answers. Reads images. |
+
+[Chat Models](/chat/models) lists every model with its current price.
+
+## Common problems
+
+| What you see | What to do |
+| --- | --- |
+| The reply is empty or stops early | Raise the app's reply limit, often called max tokens, to at least 4,000. Some models think before they answer, and the thinking counts toward the limit. |
+| `400` with `Unsupported model` | Use the model ID exactly as in [Chat Models](/chat/models), such as `kimi-k3.1-pro-abliterated`, not the display name. |
+| `401` | The key is wrong or was revoked. Paste it again without spaces. |
+| `402` | Add funds in the [API dashboard](https://uncensored.com/ai/api-dashboard). A long reply limit also sets aside more money while a request runs, so lowering it can help. |
+| `403` | The key does not have the `chat:*` scope. See [API Keys](/platform/api-keys). |
+| `404` | The address is wrong. Check that the base URL ends in `/api/v1`. |
+| `429` | You sent too many requests. Wait a moment, or see [Rate Limits](/rate-limits). |
+
+<Tip>
+  Make a separate key for each app. If one leaks, you can revoke it without touching the others.
+</Tip>

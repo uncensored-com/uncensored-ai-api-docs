@@ -1,0 +1,51 @@
+---
+title: "JanitorAI Proxy Setup"
+sidebarTitle: "JanitorAI"
+description: "Use Uncensored AI as a JanitorAI proxy: the exact proxy URL, model name and API key to enter, and how to fix empty replies and 401 or 429 errors."
+---
+
+JanitorAI can use our uncensored chat models through its proxy setting.
+
+You need an API key from the [API dashboard](https://uncensored.com/ai/api-dashboard).
+
+## Connect
+
+<Steps>
+  <Step title="Open the API settings">
+    Open a chat on JanitorAI, click the gear icon at the top right, and choose **API Settings**.
+  </Step>
+  <Step title="Add a configuration">
+    Click **Add Configuration** and fill it in:
+
+    | Field | Enter |
+    | --- | --- |
+    | Config Name | `Uncensored AI` |
+    | Model Name | `deepseek-v4-1-flash-uncensored` |
+    | Proxy URL | `https://api.uncensored.com/api/v1/chat/completions` |
+    | API Key | Your API key |
+
+    JanitorAI needs the full address, including `/chat/completions`.
+  </Step>
+  <Step title="Save and refresh">
+    Click **Add**, then **Save Settings**, and refresh the page. Then send a message to try it.
+  </Step>
+</Steps>
+
+To use another model, change **Model Name** to any ID from [Chat Models](/chat/models).
+
+<Tip>
+  Make a key just for JanitorAI, with only the `chat:*` scope. You can revoke it at any time without touching your other apps.
+</Tip>
+
+## Common problems
+
+| What you see | What to do |
+| --- | --- |
+| Empty replies, or replies that stop mid-sentence | Raise the reply length in JanitorAI's generation settings to at least 4,000 tokens. Some models think before they answer, and the thinking counts toward the limit. |
+| `404` | The address is wrong. Check that the proxy URL ends in `/api/v1/chat/completions`. |
+| `400` with `Unsupported model` | Use the model ID exactly as in [Chat Models](/chat/models), such as `kimi-k3.1-pro-abliterated`, not the display name. |
+| `401` | The key is wrong. Paste it again without spaces. |
+| `402` | Add funds in the [API dashboard](https://uncensored.com/ai/api-dashboard). |
+| `429` | You sent messages too quickly. Wait a moment, or see [Rate Limits](/rate-limits). |
+
+The screens may change. JanitorAI keeps its own [proxy guide](https://help.janitorai.com/en/article/tldr-quickstart-proxy-instructions-1x0fptu/).

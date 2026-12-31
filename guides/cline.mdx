@@ -1,0 +1,54 @@
+---
+title: "Cline Setup"
+sidebarTitle: "Cline"
+description: "Run the Cline coding agent on Uncensored AI models in VS Code or the terminal: provider, base URL, API key, model ID and context window."
+---
+
+[Cline](https://docs.cline.bot/) is a coding agent that reads and edits your files and runs commands. It works with any of our chat models that support tools.
+
+You need an API key from the [API dashboard](https://uncensored.com/ai/api-dashboard).
+
+## In VS Code
+
+<Steps>
+  <Step title="Open the settings">
+    Open Cline and click the gear icon.
+  </Step>
+  <Step title="Fill in the provider">
+    | Setting | Enter |
+    | --- | --- |
+    | API Provider | `OpenAI Compatible` |
+    | Base URL | `https://api.uncensored.com/api/v1` |
+    | API Key | Your API key |
+    | Model | `kimi-k3.1-pro-abliterated` |
+  </Step>
+  <Step title="Set the context window">
+    Under **Model Configuration**, set **Context Window size** to the model's `context_length` from [`GET /v1/models`](/models#listing-models-programmatically). For `kimi-k3.1-pro-abliterated` it is `1000000`.
+  </Step>
+</Steps>
+
+## In the terminal
+
+Save the connection once:
+
+```bash
+cline auth -p openai \
+  -b https://api.uncensored.com/api/v1 \
+  -k YOUR_API_KEY \
+  -m kimi-k3.1-pro-abliterated
+```
+
+Then start it in your project folder:
+
+```bash
+cline
+```
+
+Tested with Cline CLI 3.0.77.
+
+## Cost and limits
+
+- Every step sends the whole conversation again, so long sessions cost more. Start a new task when you change topic.
+- Cline sends many requests. The Free tier allows 20 a minute, so you may see `429` until you reach Tier 1. See [Rate Limits](/rate-limits).
+
+For errors, see [common problems](/guides/overview#common-problems).
