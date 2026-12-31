@@ -1,0 +1,66 @@
+---
+title: "Claude Code Setup"
+sidebarTitle: "Claude Code"
+description: "Run Claude Code on Uncensored AI models: the base URL, API key and model settings, plus fixes for 402 errors and smaller context windows."
+---
+
+Claude Code can use our chat models, including the uncensored ones. These steps were tested with Claude Code 2.1.335.
+
+You need an API key from the [API dashboard](https://uncensored.com/ai/api-dashboard).
+
+<Note>
+  Claude Code is made by Anthropic for Claude models. Anthropic does not support using it with other models, so some features may not work.
+</Note>
+
+## Connect
+
+Set these before you start `claude`. They only last until you close the terminal, so your normal setup stays as it is.
+
+<CodeGroup>
+
+```bash macOS and Linux
+export ANTHROPIC_BASE_URL="https://api.uncensored.com/api"
+export ANTHROPIC_AUTH_TOKEN="YOUR_API_KEY"
+export ANTHROPIC_MODEL="kimi-k3.1-pro-abliterated"
+export ANTHROPIC_DEFAULT_HAIKU_MODEL="claude-haiku-5-5"
+claude
+```
+
+```powershell Windows PowerShell
+$env:ANTHROPIC_BASE_URL = "https://api.uncensored.com/api"
+$env:ANTHROPIC_AUTH_TOKEN = "YOUR_API_KEY"
+$env:ANTHROPIC_MODEL = "kimi-k3.1-pro-abliterated"
+$env:ANTHROPIC_DEFAULT_HAIKU_MODEL = "claude-haiku-5-5"
+claude
+```
+
+</CodeGroup>
+
+The base URL ends in `/api`, without `/v1`. Claude Code adds the rest.
+
+| Setting | What it does |
+| --- | --- |
+| `ANTHROPIC_MODEL` | The model that does the work. |
+| `ANTHROPIC_DEFAULT_HAIKU_MODEL` | The model for small jobs in the background, such as naming a session. Keep `claude-haiku-5-5`: some uncensored models cannot do these jobs. |
+
+To use these settings every time, put them in the `env` section of `~/.claude/settings.json`.
+
+## Pick a model
+
+| Model | Good to know |
+| --- | --- |
+| `kimi-k3.1-pro-abliterated` | Uncensored. Reads images. |
+| `glm-5.3-uncensored` | Uncensored. Text only. |
+| `claude-opus-5-6` | A Claude model. Write Claude names with hyphens here, not dots. |
+
+Claude Code says it does not recognize a model that is not a Claude model, and assumes a context window of 1 million tokens. That is right for the two uncensored models above. For a model with a smaller window, set `CLAUDE_CODE_MAX_CONTEXT_TOKENS` to its `context_length` from [`GET /v1/models`](/models#listing-models-programmatically).
+
+## Common problems
+
+| What you see | What to do |
+| --- | --- |
+| `There's an issue with the selected model` | Remove `/v1` from the end of `ANTHROPIC_BASE_URL`, then check the model ID. |
+| `401` | The key is wrong. Set `ANTHROPIC_AUTH_TOKEN` again and restart `claude`. |
+| `402` | Add funds in the [API dashboard](https://uncensored.com/ai/api-dashboard). Each request sets aside money for its longest possible reply, so with a small balance also set `CLAUDE_CODE_MAX_OUTPUT_TOKENS` to `8000`. |
+| `429` | Claude Code sends many requests, and the Free tier allows 20 a minute. See [Rate Limits](/rate-limits). |
+| Web search does not work | It runs on Anthropic's servers, so it is not available here. |
