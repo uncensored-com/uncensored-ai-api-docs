@@ -18,10 +18,10 @@ All error responses use the same JSON envelope.
 
 | HTTP status | Error type | Description |
 | --- | --- | --- |
-| `400` | `invalid_request_error` | Malformed request, unsupported parameter, deprecated model, or invalid `Idempotency-Key`. |
+| `400` | `invalid_request_error` / `content_moderation_failed` | Malformed request, unsupported parameter, deprecated model, or invalid `Idempotency-Key`. Also returned with code `content_moderation_failed` when the request was refused by content moderation; check the code, not the status. You are not charged for a refused request. |
 | `401` | `authentication_error` | Missing or invalid API key. |
 | `402` | `insufficient_funds` | Account balance is too low for the operation. |
-| `403` | `permission_error` | API key does not have the required scope, or content moderation failed. |
+| `403` | `permission_error` | API key does not have the required scope. |
 | `404` | `not_found` | Requested resource was not found. |
 | `409` | `idempotency_key_in_flight` | A concurrent request with the same `Idempotency-Key` is still processing. |
 | `413` | `file_too_large` | Uploaded file exceeds the maximum allowed size. |
